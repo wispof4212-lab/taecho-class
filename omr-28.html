@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>28 체제 OMR 채점 | 태초 국어</title>
+  <link rel="stylesheet" href="omr-28.css?v=1">
+  <script src="omr-28-reader.js?v=1" defer></script>
+  <script src="omr-28-page.js?v=1" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar"><a class="brand" href="./">태초 국어</a><a href="./">학원 홈페이지</a></div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <p class="eyebrow">28 체제 모의고사 · 1주차</p>
+      <h1>OMR 사진 채점</h1>
+      <p>답안지 사진 한 장을 올리면 45문항을 읽고 100점 만점으로 채점합니다.</p>
+    </div>
+    <section class="card" aria-label="시험 선택 및 사진 올리기">
+      <label class="field-label" for="exam">채점할 시험</label>
+      <div class="select-wrap"><select id="exam">
+        <option value="">시험을 선택하세요</option>
+        <option value="2711">2027학년도 수능 · 28 체제 (2711)</option>
+        <option value="2511">2025학년도 수능 · 28 체제 (2511)</option>
+        <option value="2311">2023학년도 수능 · 28 체제 (2311)</option>
+      </select></div>
+      <div id="upload" class="upload">
+        <strong>초록색 수능 국어 OMR</strong>
+        <p>1~45번 답안 칸이 모두 보이게 찍어 주세요.<br>사진이 가로로 찍혀도 방향을 자동으로 맞춥니다.</p>
+        <div class="actions">
+          <button type="button" id="pick" disabled>사진 올리기</button>
+          <button type="button" id="capture" class="secondary" disabled>카메라로 찍기</button>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+      </div>
+      <p id="status" role="status" aria-live="polite">시험을 선택하면 사진을 올릴 수 있어요.</p>
+      <p class="note">사진과 점수는 서버에 전송하거나 저장하지 않습니다. 답안지의 홀·짝형 및 선택 과목 칸은 읽지 않습니다.</p>
+    </section>
+    <section class="card" id="result" aria-label="채점 결과" hidden>
+      <div class="result-head">
+        <div><p class="eyebrow">채점 결과</p><h2 id="result-exam"></h2></div>
+        <output id="score" aria-live="polite"></output>
+      </div>
+      <p id="result-count" class="result-count"></p>
+      <p id="wrong" class="wrong"></p>
+      <details id="entry-details">
+        <summary>읽은 답안 확인·수정</summary>
+        <p>애매한 문항은 답안지를 확인하고 고르세요. 마킹하지 않았다면 ‘공란’을 선택하세요. 수정하면 점수가 바로 바뀝니다.</p>
+        <div id="answers" class="answer-grid"></div>
+      </details>
+      <details id="photo-details">
+        <summary>올린 사진 보기</summary>
+        <img id="preview" alt="내가 올린 OMR 답안지 사진">
+      </details>
+      <button type="button" class="secondary" id="reset">다른 사진 채점하기</button>
+    </section>
+    <p class="footer">태초 국어 교습소</p>
+  </main>
+</body>
+</html>

@@ -328,6 +328,7 @@ input,button{font-family:var(--font)}
         <div style="font-size:11px;color:var(--text3);margin-top:4px" id="api-key-hint"></div>
       </div>
       <button class="btn-primary" id="login-btn" onclick="doLogin()">로그인</button>
+      <a href="omr-28.html" style="display:block;text-align:center;margin-top:.85rem;font-weight:700;color:#193953;text-underline-offset:.23em">28 체제 OMR 사진 채점</a>
       <div id="login-err" class="err-msg"></div>
       <button id="pwa-install-btn" onclick="installPWA()" style="display:none;width:100%;margin-top:10px;background:rgba(245,168,0,0.1);border:1px solid rgba(245,168,0,0.3);color:var(--accent);border-radius:8px;padding:10px;font-size:13px;cursor:pointer">📲 앱으로 설치하기</button>
       <div class="login-switch" style="margin-top:1.25rem">
@@ -1067,6 +1068,10 @@ input,button{font-family:var(--font)}
       <!-- 시험 분석 (학생) -->
       <div class="panel" id="panel-exam">
         <div class="page-header"><h1>온라인 채점</h1><p>OMR 사진을 찍으면 시험을 찾아 채점해요</p></div>
+        <div class="card" style="margin-bottom:1rem;padding:1rem 1.25rem">
+          <a href="omr-28.html" class="btn blue">28 체제 OMR 사진 채점</a>
+          <p style="margin:.5rem 0 0;color:var(--text2)">1주차 모의고사 · 사진이 외부로 전송되지 않습니다.</p>
+        </div>
         <!-- 시험 목록 -->
         <div id="s-exam-entry">
           <div class="card" style="margin-bottom:1rem">
