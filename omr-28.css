@@ -123,6 +123,14 @@ select {
 
 details { border-top: 1px solid var(--line); margin: .7rem 0; padding: .6rem 0 0; }
 summary { cursor: pointer; font-size: .9rem; font-weight: 700; }
+.key-card { margin-top: 0; }
+.key-card summary { min-height: 1.35rem; font-size: 1rem; }
+.key-card[open] .eyebrow { margin: .5rem 0; }
+.key-grid {
+  --outcome-ink: var(--gold-ink);
+  --outcome-fill: var(--cream);
+  --outcome-line: var(--line-strong);
+}
 .answer-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr));
   gap: .45rem; margin-top: .65rem;

@@ -27,6 +27,7 @@
     blank:{label:'공란',mark:'−'},
     review:{label:'확인 필요',mark:'?'},
   };
+  const choices=['','①','②','③','④','⑤'];
   let items=null, busy=false, generation=0, previewURL=null;
   const selected=()=>exams[$('exam').value];
   function buttons(){
@@ -59,10 +60,40 @@
   }
   function clear(){
     ++generation;items=null;busy=false;
-    $('result').hidden=true;$('entry-details').open=false;$('photo-details').open=false;
+    $('result').hidden=true;
+    for(const id of ['answer-key','entry-details','photo-details'])$(id).open=false;
     $('result-grid').replaceChildren();
     $('answers').replaceChildren();preview(null);buttons();
     status('');
+  }
+  function questionCell(number,label,mark){
+    const cell=document.createElement('li');
+    cell.setAttribute('aria-label',number+'번 '+label);
+    const numberText=document.createElement('span');
+    numberText.textContent=number;
+    numberText.setAttribute('aria-hidden','true');
+    const markText=document.createElement('span');
+    markText.className='outcome-mark';
+    markText.textContent=mark;
+    markText.setAttribute('aria-hidden','true');
+    cell.append(numberText,markText);
+    return cell;
+  }
+  function renderKey(){
+    const exam=selected();
+    const grid=$('key-grid');
+    grid.hidden=!exam;
+    $('key-exam').textContent=exam
+      ? exam.year+'학년도 수능 · 28 체제 ('+$('exam').value+')'
+      : '위에서 시험 회차를 선택해 주세요.';
+    if(exam){
+      const cells=Array.from(exam.key,(value,index)=>
+        questionCell(index+1,'정답 '+value,choices[value])
+      );
+      grid.replaceChildren(...cells);
+    }else{
+      grid.replaceChildren();
+    }
   }
   function showOutcomes(wrong){
     const answers=$('answers').children;
@@ -73,17 +104,8 @@
       if(item.state==='review')kind='review';
       else if(!item.value)kind='blank';
       const {label,mark}=outcomes[kind];
-      const cell=document.createElement('li');
+      const cell=questionCell(number,label,mark);
       cell.dataset.outcome=kind;
-      cell.setAttribute('aria-label',number+'번 '+label);
-      const numberText=document.createElement('span');
-      numberText.textContent=number;
-      numberText.setAttribute('aria-hidden','true');
-      const markText=document.createElement('span');
-      markText.className='outcome-mark';
-      markText.textContent=mark;
-      markText.setAttribute('aria-hidden','true');
-      cell.append(numberText,markText);
       grid.append(cell);
       answers[index].dataset.outcome=kind;
     });
@@ -119,8 +141,9 @@
       const label=document.createElement('label');label.textContent=j+1+'번';
       const menu=document.createElement('select');
       menu.setAttribute('aria-label',(j+1)+'번 답안');
-      for(const [v,t] of [['?','확인'],['','공란'],['1','①'],['2','②'],['3','③'],['4','④'],['5','⑤']])
-        menu.add(new Option(t,v));
+      menu.add(new Option('확인','?'));
+      menu.add(new Option('공란',''));
+      for(let value=1;value<choices.length;value++)menu.add(new Option(choices[value],String(value)));
       menu.value=item.state==='review'?'?':(item.value??'');
       menu.addEventListener('change',()=>{
         const v=menu.value;
@@ -143,7 +166,10 @@
       reportScan();
       revealResult();
     } catch(e){
-      if(id===generation)status(e.message||'사진을 읽지 못했어요. 다시 시도해 주세요.',true);
+      if(id===generation){
+        status(e.message||'사진을 읽지 못했어요. 다시 시도해 주세요.',true);
+        $('answer-key').open=true;
+      }
     } finally{
       if(id===generation){busy=false;buttons();}
     }
@@ -157,6 +183,7 @@
     const url=new URL(location.href);url.searchParams.delete('exam');
     if(selected())url.searchParams.set('exam',$('exam').value);
     history.replaceState(null,'',url);
+    renderKey();
     if(items){
       update(true);
       reportScan();
@@ -173,4 +200,5 @@
   if(params.get('embedded')==='1')document.documentElement.classList.add('embedded');
   if(Object.hasOwn(exams,id))$('exam').value=id;
   clear();
+  renderKey();
 })();
