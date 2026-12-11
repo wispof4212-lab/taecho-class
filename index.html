@@ -1067,25 +1067,23 @@ input,button{font-family:var(--font)}
 
       <!-- 시험 분석 (학생) -->
       <div class="panel" id="panel-exam">
-        <div class="page-header"><h1>온라인 채점</h1><p>OMR 사진을 찍으면 시험을 찾아 채점해요</p></div>
-        <div class="card" style="margin-bottom:1rem;padding:1rem 1.25rem">
-          <a href="omr-28.html" class="btn blue">28 체제 OMR 사진 채점</a>
-          <p style="margin:.5rem 0 0;color:var(--text2)">1주차 모의고사 · 사진이 외부로 전송되지 않습니다.</p>
-        </div>
+        <div class="page-header"><h1>온라인 채점</h1></div>
         <!-- 시험 목록 -->
         <div id="s-exam-entry">
-          <div class="card" style="margin-bottom:1rem">
-            <div class="card-head"><h3>📷 사진으로 바로 채점</h3></div>
+          <iframe src="omr-28.html?v=2&amp;embedded=1" title="28 체제 OMR 사진 채점" loading="lazy"
+            style="display:block;width:100%;height:405px;border:0;margin-bottom:1rem"
+            onload="sizeStudentOmr(this)"></iframe>
+          <details class="card">
+            <summary class="card-head" style="display:list-item;cursor:pointer;font-weight:600">기존 등록 시험 사진 채점</summary>
             <div style="padding:0 1.25rem 1.25rem">
-              <p style="font-size:12px;color:var(--text2);margin:0 0 10px">시험을 고르지 않아도 돼요. 필적 확인란과 답안 전체가 보이게 찍어 주세요.</p>
+              <p style="font-size:12px;color:var(--text2);margin:10px 0">필적 확인란과 답안 전체가 보이게 찍어 주세요. 사진은 판독을 위해 Anthropic Claude API로 전송됩니다.</p>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <label class="btn blue" style="cursor:pointer;flex:1;text-align:center">📷 OMR 사진 찍기<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none" onchange="sOmrAutoGradeFile(this.files[0]);this.value=''"></label>
-                <label class="btn" style="cursor:pointer;flex:1;text-align:center">🖼️ 찍은 사진 올리기<input type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="sOmrAutoGradeFile(this.files[0]);this.value=''"></label>
+                <label class="btn blue" style="cursor:pointer;flex:1;text-align:center">기존 시험 사진 찍기<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none" onchange="sOmrAutoGradeFile(this.files[0]);this.value=''"></label>
+                <label class="btn" style="cursor:pointer;flex:1;text-align:center">기존 시험 사진 올리기<input type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="sOmrAutoGradeFile(this.files[0]);this.value=''"></label>
               </div>
               <div id="s-omr-auto-status" style="font-size:11px;color:var(--text2);margin-top:8px">2027학년도 9월 평가원 OMR은 필적 확인란에 ‘27년 9월 평가원’이라고 적으면 연결돼요.</div>
-              <div style="font-size:11px;color:var(--text2);margin-top:4px">사진은 판독을 위해 Anthropic Claude API로 전송됩니다. 홈페이지에는 사진을 저장하지 않아요.</div>
             </div>
-          </div>
+          </details>
           <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-label"><span>🏫</span> 클리닉 채점</div><div class="section-divider-line"></div></div>
           <div id="s-exam-clinic-groups" style="margin-bottom:1rem"></div>
           <div class="section-divider"><div class="section-divider-line"></div><div class="section-divider-label"><span>📝</span> 모의고사 채점</div><div class="section-divider-line"></div></div>
@@ -2552,6 +2550,16 @@ function openDetail(sid,vid){
 function closeDetail(){document.getElementById('modal-detail').classList.remove('show');}
 
 /* ===== STUDENT NAV ===== */
+function sizeStudentOmr(frame){
+  const grader = frame.contentDocument?.querySelector('main');
+  if(!grader)return;
+  const resize = ()=>{
+    const height = Math.ceil(grader.getBoundingClientRect().height);
+    if(height)frame.style.height=height+'px';
+  };
+  resize();
+  new ResizeObserver(resize).observe(grader);
+}
 function sNav(panel){
   document.querySelectorAll('#page-student .nav-item').forEach(n=>n.classList.toggle('active',n.dataset.p===panel));
   document.querySelectorAll('#page-student .panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+panel));

@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>28 체제 OMR 채점 | 태초 국어</title>
-  <link rel="stylesheet" href="omr-28.css?v=1">
+  <link rel="stylesheet" href="omr-28.css?v=2">
   <script src="omr-28-reader.js?v=1" defer></script>
-  <script src="omr-28-page.js?v=1" defer></script>
+  <script src="omr-28-page.js?v=2" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -19,9 +19,18 @@
     <div class="intro">
       <p class="eyebrow">28 체제 모의고사 · 1주차</p>
       <h1>OMR 사진 채점</h1>
-      <p>답안지 사진 한 장을 올리면 45문항을 읽고 100점 만점으로 채점합니다.</p>
     </div>
-    <section class="card" aria-label="시험 선택 및 사진 올리기">
+    <section class="card scan-card" aria-label="사진 올리기 및 시험 선택">
+      <div id="upload" class="upload">
+        <p>초록색 국어 OMR의 1~45번 답안 칸이 모두 보이는 사진을 올려 주세요.</p>
+        <div class="actions">
+          <button type="button" id="pick" disabled>찍은 사진 올리기</button>
+          <button type="button" id="capture" class="secondary" disabled>카메라로 찍기</button>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+      </div>
+      <p id="status" role="status" aria-live="polite" hidden></p>
       <label class="field-label" for="exam">채점할 시험</label>
       <div class="select-wrap"><select id="exam">
         <option value="">시험을 선택하세요</option>
@@ -29,18 +38,7 @@
         <option value="2511">2025학년도 수능 · 28 체제 (2511)</option>
         <option value="2311">2023학년도 수능 · 28 체제 (2311)</option>
       </select></div>
-      <div id="upload" class="upload">
-        <strong>초록색 수능 국어 OMR</strong>
-        <p>1~45번 답안 칸이 모두 보이게 찍어 주세요.<br>사진이 가로로 찍혀도 방향을 자동으로 맞춥니다.</p>
-        <div class="actions">
-          <button type="button" id="pick" disabled>사진 올리기</button>
-          <button type="button" id="capture" class="secondary" disabled>카메라로 찍기</button>
-        </div>
-        <input type="file" id="file" accept="image/*" hidden>
-        <input type="file" id="camera" accept="image/*" capture="environment" hidden>
-      </div>
-      <p id="status" role="status" aria-live="polite">시험을 선택하면 사진을 올릴 수 있어요.</p>
-      <p class="note">사진과 점수는 서버에 전송하거나 저장하지 않습니다. 답안지의 홀·짝형 및 선택 과목 칸은 읽지 않습니다.</p>
+      <p class="note">사진과 점수는 기기 안에서만 처리합니다.</p>
     </section>
     <section class="card" id="result" aria-label="채점 결과" hidden>
       <div class="result-head">

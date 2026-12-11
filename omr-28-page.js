@@ -24,11 +24,27 @@
   let items=null, busy=false, generation=0, previewURL=null;
   const selected=()=>exams[$('exam').value];
   function buttons(){
-    for(const id of ['pick','capture'])$(id).disabled=!selected()||busy;
+    for(const id of ['pick','capture'])$(id).disabled=busy;
     $('exam').disabled=busy;
   }
   function status(message, error=false){
-    $('status').textContent=message;$('status').classList.toggle('error',error);
+    const line=$('status');
+    line.textContent=message;
+    line.hidden=!message;
+    line.classList.toggle('error',error);
+  }
+  function reportScan(){
+    if(!selected()){
+      status('사진을 읽었어요. 아래에서 시험을 선택해 주세요.');
+    }else if(items.some(item=>item.state==='review')){
+      status('사진을 읽었어요. 애매한 답안만 확인해 주세요.');
+    }else{
+      status('판독과 채점이 끝났어요.');
+    }
+  }
+  function revealResult(){
+    const result=$('result');
+    if(!result.hidden)result.scrollIntoView({block:'nearest'});
   }
   function preview(file){
     if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null;}
@@ -39,7 +55,7 @@
     ++generation;items=null;busy=false;
     $('result').hidden=true;$('entry-details').open=false;$('photo-details').open=false;
     $('answers').replaceChildren();preview(null);buttons();
-    status(selected()?'답안지 사진을 올려 주세요.':'시험을 선택하면 사진을 올릴 수 있어요.');
+    status('');
   }
   function update(showReview=false){
     const exam=selected();
@@ -76,22 +92,22 @@
         const v=menu.value;
         items[j]={state:v==='?'?'review':v?'read':'blank',value:v&&v!=='?'?Number(v):null};
         update(false);
+        reportScan();
       });
       label.append(menu);frag.append(label);
     }
     $('answers').replaceChildren(frag);
   }
   async function read(file){
-    if(!file||busy||!selected())return;
+    if(!file||busy)return;
     clear();const id=generation;busy=true;buttons();
     status('사진에서 45문항 마킹을 읽고 있어요…');
     try{
       const scan=await TaechoOmr28Reader.fromFile(file);
       if(id!==generation)return;
       items=scan.items;preview(file);answerFields();update(true);
-      const undecided=items.filter(x=>x.state==='review').length;
-      status(undecided?'판독했어요. 애매한 칸만 확인해 주세요.':'판독과 채점이 끝났어요.');
-      $('result').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      reportScan();
+      revealResult();
     } catch(e){
       if(id===generation)status(e.message||'사진을 읽지 못했어요. 다시 시도해 주세요.',true);
     } finally{
@@ -107,15 +123,20 @@
     const url=new URL(location.href);url.searchParams.delete('exam');
     if(selected())url.searchParams.set('exam',$('exam').value);
     history.replaceState(null,'',url);
-    buttons();
-    if(items)update(false);else status('답안지 사진을 올려 주세요.');
+    if(items){
+      update(true);
+      reportScan();
+      revealResult();
+    }
   });
   $('reset').addEventListener('click',()=>{clear();$('pick').focus();});
-  $('upload').addEventListener('dragover',e=>{e.preventDefault();if(selected()&&!busy)$('upload').classList.add('drag');});
+  $('upload').addEventListener('dragover',e=>{e.preventDefault();if(!busy)$('upload').classList.add('drag');});
   $('upload').addEventListener('dragleave',()=>$('upload').classList.remove('drag'));
   $('upload').addEventListener('drop',e=>{e.preventDefault();$('upload').classList.remove('drag');read(e.dataTransfer.files[0]);});
   window.addEventListener('pagehide',()=>preview(null));
-  const id=new URLSearchParams(location.search).get('exam');
+  const params=new URLSearchParams(location.search);
+  const id=params.get('exam');
+  if(params.get('embedded')==='1')document.documentElement.classList.add('embedded');
   if(Object.hasOwn(exams,id))$('exam').value=id;
   clear();
 })();

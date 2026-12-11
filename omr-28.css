@@ -18,7 +18,7 @@ p{margin:.65rem 0;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
 .select-wrap{position:relative}
 .select-wrap::after{content:"";pointer-events:none;position:absolute;width:.42rem;height:.42rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;right:1rem;top:47%;transform:rotate(45deg)}
 select{appearance:none;width:100%;padding:.65rem 1.95rem .65rem .65rem;border:1px solid #aab8c5;border-radius:.5rem;background:#fff;color:inherit;font:inherit;min-height:2.75rem}
-.upload{margin-top:1rem;border:1px dashed #74889c;background:#f6f9fb;border-radius:.75rem;padding:1.15rem;text-align:center}
+.upload{margin-bottom:1rem;border:1px dashed #74889c;background:#f6f9fb;border-radius:.75rem;padding:1.15rem;text-align:center}
 .upload.drag{background:#e2eef6;border-color:var(--blue)}
 .upload p{margin:.35rem 0 .85rem}
 .actions{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap}
@@ -29,7 +29,7 @@ button.secondary:not(:disabled){background:#fff;color:var(--blue)}
 #status{min-height:1.55em;color:var(--blue);font-weight:650}
 #status.error{color:var(--alert)}
 .note,.footer{font-size:.875rem;color:var(--muted)}
-.note{margin:0}
+.note{margin:.75rem 0 0}
 .result-head{display:flex;justify-content:space-between;align-items:center;gap:.75rem}
 #score{background:#f8db94;color:#182437;font-size:clamp(1.3rem,6vw,2rem);font-weight:850;border-radius:.6rem;padding:.25rem .65rem;white-space:nowrap;line-height:1.25}
 #score:empty{display:none}
@@ -45,3 +45,13 @@ summary{cursor:pointer;font-weight:750}
 .answer-grid .miss:not(.review) select{border-color:#c27064;background:#fff7f5}
 #preview{display:block;max-width:100%;max-height:32rem;margin:.8rem auto;object-fit:contain}
 .footer{margin:1.7rem 0 2rem}
+.embedded{background:transparent}
+.embedded .site-header,.embedded .footer{display:none}
+.embedded .wrap{display:flow-root;width:100%;margin:0}
+.embedded .intro{margin:0;padding:1rem 1.25rem;background:white;border:1px solid var(--line);border-bottom:0;border-radius:1rem 1rem 0 0}
+.embedded .intro h1{font-size:1.3rem}
+.embedded .scan-card{margin:0;border-radius:0 0 1rem 1rem}
+.embedded .card{box-shadow:none}
+.embedded .upload{padding:0;border:0;background:transparent;text-align:left}
+.embedded .upload.drag{background:#e2eef6}
+.embedded .actions{justify-content:flex-start}
