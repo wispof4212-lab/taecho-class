@@ -21,6 +21,12 @@
   }
   if(typeof module!=='undefined'&&module.exports){module.exports={exams,grade};return;}
   const $=(id)=>document.getElementById(id);
+  const outcomes={
+    correct:{label:'정답',mark:'✓'},
+    wrong:{label:'오답',mark:'×'},
+    blank:{label:'공란',mark:'−'},
+    review:{label:'확인 필요',mark:'?'},
+  };
   let items=null, busy=false, generation=0, previewURL=null;
   const selected=()=>exams[$('exam').value];
   function buttons(){
@@ -39,7 +45,7 @@
     }else if(items.some(item=>item.state==='review')){
       status('사진을 읽었어요. 애매한 답안만 확인해 주세요.');
     }else{
-      status('판독과 채점이 끝났어요.');
+      status('');
     }
   }
   function revealResult(){
@@ -54,8 +60,34 @@
   function clear(){
     ++generation;items=null;busy=false;
     $('result').hidden=true;$('entry-details').open=false;$('photo-details').open=false;
+    $('result-grid').replaceChildren();
     $('answers').replaceChildren();preview(null);buttons();
     status('');
+  }
+  function showOutcomes(wrong){
+    const answers=$('answers').children;
+    const grid=document.createDocumentFragment();
+    items.forEach((item,index)=>{
+      const number=index+1;
+      let kind=wrong.includes(number)?'wrong':'correct';
+      if(item.state==='review')kind='review';
+      else if(!item.value)kind='blank';
+      const {label,mark}=outcomes[kind];
+      const cell=document.createElement('li');
+      cell.dataset.outcome=kind;
+      cell.setAttribute('aria-label',number+'번 '+label);
+      const numberText=document.createElement('span');
+      numberText.textContent=number;
+      numberText.setAttribute('aria-hidden','true');
+      const markText=document.createElement('span');
+      markText.className='outcome-mark';
+      markText.textContent=mark;
+      markText.setAttribute('aria-hidden','true');
+      cell.append(numberText,markText);
+      grid.append(cell);
+      answers[index].dataset.outcome=kind;
+    });
+    $('result-grid').replaceChildren(grid);
   }
   function update(showReview=false){
     const exam=selected();
@@ -63,20 +95,22 @@
     const {score,correct,blank,wrong,review}=grade(exam,items);
     $('result-exam').textContent=exam.year+'학년도 수능';
     $('score').replaceChildren();
-    if(review.length){
-      $('result-count').textContent='확인이 필요한 문항 '+review.length+'개';
-      $('wrong').textContent=review.map(n=>n+'번').join(', ')+' 마킹을 확인하면 점수가 나와요.';
+    const needsReview=review.length>0;
+    $('correct-count').textContent=correct;
+    $('wrong-count').textContent=wrong.length-blank;
+    $('blank-count').textContent=blank;
+    $('review-total').hidden=!needsReview;
+    $('review-count').textContent=review.length;
+    const message=$('review-message');
+    message.hidden=!needsReview;
+    message.textContent=needsReview?'확인이 필요한 답안을 수정하면 점수가 나와요.':'';
+    if(needsReview){
       if(showReview)$('entry-details').open=true;
-    } else {
+    }else{
       const suffix=document.createElement('small');suffix.textContent=' / 100점';
       $('score').append(String(score),suffix);
-      $('result-count').textContent='정답 '+correct+'개 · 오답 '+(wrong.length-blank)+'개 · 공란 '+blank+'개';
-      $('wrong').textContent=wrong.length?'틀렸거나 비워 둔 문항: '+wrong.join(', ')+'번':'45문항 모두 맞았어요.';
     }
-    Array.from($('answers').children).forEach((el,j)=>{
-      el.classList.toggle('review',items[j].state==='review');
-      el.classList.toggle('miss',wrong.includes(j+1));
-    });
+    showOutcomes(wrong);
     $('result').hidden=false;
   }
   function answerFields(){
